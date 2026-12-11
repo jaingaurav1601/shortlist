@@ -16,6 +16,7 @@ Built for the Edvinci AI Hackathon 2026, problem statement PS-04.
 
 - **Live app:** _added on deploy_ (the free host sleeps when idle, so the first visit can take about 30 seconds to wake; after that it is instant)
 - **Demo video:** _added before submission_
+- **Demo script:** [DEMO.md](DEMO.md), timed to three minutes
 
 ---
 
@@ -113,10 +114,12 @@ The deployed app runs the same server in a container on Render's free tier. It s
 Environment variables (server side only):
 
 ```
-LLM_PROVIDER=gemini          # or groq, openrouter
+LLM_PROVIDER=gemini          # or groq, openrouter, pollinations
 GEMINI_API_KEY=...           # free tier from aistudio.google.com
-# GROQ_API_KEY=...           # alternative
+# GROQ_API_KEY=...           # alternative free tier
 ```
+
+`LLM_PROVIDER=pollinations` needs no key at all and is useful for a local run, but its free tier allows one reply every 45 seconds, which a ten-call run cannot live inside. It is a fallback for a laptop, not the deployed model.
 
 With no key at all, `LLM_PROVIDER=mock` runs the whole pipeline on the deterministic fallback, which is useful for looking at the UI but is not the real thing.
 
@@ -133,6 +136,15 @@ node scripts/dry-run.mjs     # full run in the terminal
 Ten hand-labelled postings against one profile: four that a good screener should accept, five it should reject, one that is genuinely ambiguous and should be escalated rather than guessed. `eval/run-eval.mjs` scores the model and the deterministic fallback on the same set so the two numbers are comparable. Results are written to `eval/results.json`.
 
 _Results filled in after the first run with a real key; see `eval/results.json` for the exact table._
+
+## What runs where
+
+| Piece | What it is |
+| --- | --- |
+| Host | Render free web service, Docker, Oregon. Sleeps after 15 minutes idle; first visit takes about a minute to wake. |
+| State | In-process memory on the server, plus the browser carrying the seen-roles list, so a restart does not repeat roles. |
+| Model | Google Gemini free tier when `GEMINI_API_KEY` is set. With no key the app runs the deterministic fallback and says so in the UI. |
+| Jobs | Arbeitnow, Remotive, Remote OK, Hacker News, all public, none require a key. |
 
 ## Limits, honestly
 
