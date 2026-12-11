@@ -1,0 +1,4 @@
+node_modules/
+.netlify/
+eval/results.json
+.DS_Store
