@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortlist — an agent that finishes your job hunt</title>
+<meta name="description" content="An agent that searches real job feeds, judges eligibility before fit, drafts your applications, audits them against your CV, and stops before anything is published.">
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f766e'/><path d='M9 17l5 5 9-11' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">✓</span>
+    <span>Shortlist</span>
+  </div>
+  <p class="tagline">An agent that runs one person's weekly job hunt end to end.</p>
+  <p class="built-for">Built for <strong>Gaurav</strong> · AI engineering roles · Bengaluru and remote</p>
+</header>
+
+<main class="grid">
+  <section class="left">
+    <div class="card">
+      <label class="label" for="request">What do you want this week?</label>
+      <textarea id="request" rows="3" placeholder="Find me AI engineer roles in Bengaluru or remote India that I can actually get, and prep the applications.">Find me AI engineer roles in Bengaluru or remote India I can actually get, and prep the applications.</textarea>
+      <div class="chips" id="examples">
+        <button type="button" data-fill="Find me ML engineer roles in Bengaluru, 2-4 years experience, and draft the notes.">ML roles, Bengaluru</button>
+        <button type="button" data-fill="Find remote founding-engineer roles for someone with a fintech and credit-risk background.">Founding engineer, remote</button>
+        <button type="button" data-fill="Find AI engineer roles I am eligible for, skip anything that needs a work visa.">Eligible only</button>
+      </div>
+      <button id="run" class="primary">Run the agent</button>
+      <p class="hint" id="runhint">It searches four live job feeds, screens eligibility first, drafts and audits each note, then stops before publishing.</p>
+    </div>
+
+    <div class="card">
+      <div class="cardhead">
+        <label class="label" for="profile">Your profile</label>
+        <button type="button" id="sample" class="link">Load a sample</button>
+      </div>
+      <textarea id="profile" rows="10" placeholder="Paste your CV or a short profile. The agent will only ever claim things that are in here."></textarea>
+      <div class="row">
+        <div class="field">
+          <label for="locations">Places that count</label>
+          <input id="locations" type="text" placeholder="bengaluru, india, remote">
+        </div>
+        <div class="field narrow">
+          <label for="years">Years exp.</label>
+          <input id="years" type="number" min="0" max="40" placeholder="3">
+        </div>
+      </div>
+      <label class="check"><input id="remote" type="checkbox"> Remote roles only</label>
+      <p class="saved" id="saved">Saved in this browser and on the server.</p>
+    </div>
+  </section>
+
+  <section class="right">
+    <div id="planwrap" class="card hidden">
+      <h2 class="section">The plan</h2>
+      <p class="understood" id="understood"></p>
+      <ol id="plan" class="plan"></ol>
+    </div>
+
+    <div id="runwrap" class="card hidden">
+      <div class="cardhead">
+        <h2 class="section">Progress</h2>
+        <span id="statuspill" class="pill">running</span>
+      </div>
+      <div id="warnings" class="warnings hidden"></div>
+      <ol id="events" class="events"></ol>
+    </div>
+
+    <div id="packwrap" class="hidden">
+      <div class="packhead">
+        <h2 class="section">The pack</h2>
+        <span id="packmeta" class="muted"></span>
+      </div>
+      <div id="roles"></div>
+
+      <div class="publish card">
+        <div>
+          <h3>Publish</h3>
+          <p class="muted" id="publishhint">This is the only step that cannot be undone: it creates a public page with the selected notes and records those roles as applied.</p>
+        </div>
+        <button id="publish" class="primary">Review and publish</button>
+      </div>
+      <p id="published" class="published hidden"></p>
+    </div>
+  </section>
+</main>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modaltitle">
+  <div class="modalbox">
+    <h3 id="modaltitle">Publish this pack?</h3>
+    <p class="muted">This creates a public link. Anything with the link can read it. These are the notes that will be in it:</p>
+    <ul id="modallist"></ul>
+    <div class="modalactions">
+      <button id="cancel" class="ghost">Cancel</button>
+      <button id="confirm" class="primary">Yes, publish</button>
+    </div>
+  </div>
+</div>
+
+<footer class="foot">
+  <p>Job data from <a href="https://www.arbeitnow.com/" rel="noopener">Arbeitnow</a>, <a href="https://remotive.com/" rel="noopener">Remotive</a>, <a href="https://remoteok.com/" rel="noopener">Remote OK</a> and <a href="https://news.ycombinator.com/" rel="noopener">Hacker News</a>. Model: Google Gemini free tier. Nothing here sends an application on your behalf.</p>
+</footer>
+
+<script src="/app.js" type="module"></script>
+</body>
+</html>
