@@ -283,3 +283,6 @@ button.link {
 }
 
 .hidden { display: none !important; }
+
+.empty .emptylist { margin: 0 0 12px; padding-left: 20px; }
+.empty .emptylist li { margin-bottom: 8px; font-size: 14px; }
