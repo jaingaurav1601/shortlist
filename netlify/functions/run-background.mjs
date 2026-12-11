@@ -23,6 +23,9 @@ export default async (req) => {
   const workspaceId = String(body.workspaceId || '').slice(0, 64) || null;
   const ws = await loadWorkspace(workspaceId);
   const profile = String(body.profile || ws.profile || '').slice(0, MAX_PROFILE);
+  // Seen ids can come from the browser as well as from the store, so the
+  // memory survives the container being restarted.
+  const clientSeen = Array.isArray(body.seenIds) ? body.seenIds.map(String).slice(-500) : [];
   const prefs = { ...(ws.prefs || {}), ...(body.prefs || {}) };
 
   if (profile.trim().length < 80) {
@@ -76,7 +79,7 @@ export default async (req) => {
       request,
       profile,
       prefs,
-      seenIds: ws.seenIds || [],
+      seenIds: [...new Set([...(ws.seenIds || []), ...clientSeen])],
       budget: new ModelBudget(16),
       emit: (event) => {
         record.events.push(event);
@@ -85,6 +88,7 @@ export default async (req) => {
     });
     record.status = result.status;
     record.pack = result.pack;
+    if (record.pack) record.pack.seenIds = [...new Set([...(ws.seenIds || []), ...clientSeen, ...record.pack.shortlist.map((s) => s.id)])].slice(-500);
     record.warnings = result.warnings || [];
     record.plan = result.plan;
     record.sourceStatus = result.sourceStatus || {};
