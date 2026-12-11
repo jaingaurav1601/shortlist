@@ -1,0 +1,16 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[functions.run-background]
+  # The agent loop runs here: four job sources, a model screen, drafting and an audit.
+  # Background functions get 15 minutes; a typical run finishes in 40-90 seconds.
+  background = true
+
+[[redirects]]
+  from = "/p/:id"
+  to = "/.netlify/functions/pack?id=:id"
+  status = 200
