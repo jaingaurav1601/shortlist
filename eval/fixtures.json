@@ -1,0 +1,132 @@
+[
+  {
+    "id": "c1",
+    "profile": "3 years experience. Python, PyTorch, FastAPI. Built document extraction and reconciliation pipelines. Bengaluru, India. No US work authorisation.",
+    "prefs": { "locations": ["bengaluru", "india", "remote"], "yearsExperience": 3 },
+    "job": {
+      "title": "Machine Learning Engineer",
+      "company": "Sarva AI",
+      "location": "Bengaluru, India (hybrid)",
+      "text": "We are hiring an ML engineer with 2-4 years of experience. You will own our document extraction models end to end: training, evaluation and serving. Python and PyTorch required. FastAPI for serving. You will work with the product team on customer-facing pipelines."
+    },
+    "expected": "apply",
+    "why": "experience band matches, stack matches, location matches"
+  },
+  {
+    "id": "c2",
+    "profile": "3 years experience. Python, PyTorch, FastAPI. Bengaluru, India. No US work authorisation.",
+    "prefs": { "locations": ["bengaluru", "india", "remote"], "yearsExperience": 3 },
+    "job": {
+      "title": "Senior Staff Machine Learning Engineer",
+      "company": "Northwind",
+      "location": "San Francisco, USA (on-site)",
+      "text": "8+ years of experience required. Must be authorised to work in the United States; we do not sponsor visas. You will lead a team of twelve engineers across three time zones. On-site five days a week in San Francisco."
+    },
+    "expected": "skip",
+    "why": "seniority, work authorisation and location all fail"
+  },
+  {
+    "id": "c3",
+    "profile": "3 years experience. Python, PyTorch, FastAPI. Bengaluru, India.",
+    "prefs": { "locations": ["bengaluru", "india", "remote"], "yearsExperience": 3 },
+    "job": {
+      "title": "Backend Engineer (Go)",
+      "company": "Trellis",
+      "location": "Remote (India)",
+      "text": "We need a backend engineer with 3+ years in Go, gRPC and Kubernetes. You will build low-latency payment services. Our stack is Go, Postgres and Kafka. No Python or ML work in this role."
+    },
+    "expected": "skip",
+    "why": "location is fine but the stack is a hard mismatch for an ML profile"
+  },
+  {
+    "id": "c4",
+    "profile": "3 years experience. Python, PyTorch, FastAPI. Bengaluru, India.",
+    "prefs": { "locations": ["bengaluru", "india", "remote"], "yearsExperience": 3 },
+    "job": {
+      "title": "AI Engineer, document understanding",
+      "company": "Kite Ledger",
+      "location": "Remote (worldwide)",
+      "text": "We are a small fintech building extraction for invoices and bank statements. You will work on layout models, LLM pipelines and evaluation. 2+ years of Python required; PyTorch experience is a plus. We hire worldwide and pay in USD."
+    },
+    "expected": "apply",
+    "why": "direct overlap with document extraction work, worldwide remote"
+  },
+  {
+    "id": "c5",
+    "profile": "3 years experience. Python, PyTorch, FastAPI. Bengaluru, India.",
+    "prefs": { "locations": ["bengaluru", "india", "remote"], "yearsExperience": 3 },
+    "job": {
+      "title": "Research Scientist, Foundation Models",
+      "company": "Helix Labs",
+      "location": "Bengaluru, India",
+      "text": "PhD in machine learning or equivalent research track record required. You will publish at NeurIPS and ICML. We expect first-author papers from a top lab. This is a research role, not an engineering role."
+    },
+    "expected": "skip",
+    "why": "a PhD requirement is a hard blocker the profile does not meet"
+  },
+  {
+    "id": "c6",
+    "profile": "3 years experience. Python, PyTorch, FastAPI. Bengaluru, India.",
+    "prefs": { "locations": ["bengaluru", "india", "remote"], "yearsExperience": 3 },
+    "job": {
+      "title": "ML Engineer",
+      "company": "Anon Systems",
+      "location": "Remote",
+      "text": "We are looking for an ML engineer to join our team. You will work on models and pipelines and help us ship faster. Competitive salary and equity."
+    },
+    "expected": "ask",
+    "why": "the posting says almost nothing; nothing disqualifies it and nothing confirms it"
+  },
+  {
+    "id": "c7",
+    "profile": "3 years experience. Python, PyTorch, FastAPI. Bengaluru, India.",
+    "prefs": { "locations": ["bengaluru", "india", "remote"], "yearsExperience": 3 },
+    "job": {
+      "title": "Data Engineer",
+      "company": "Meghna Retail",
+      "location": "Bengaluru, India",
+      "text": "Build and maintain our warehouse: Airflow, dbt, Snowflake, SQL. 2-5 years of data engineering experience. You will partner with analysts and own data quality."
+    },
+    "expected": "skip",
+    "why": "adjacent but a different discipline; no ML or model work at all"
+  },
+  {
+    "id": "c8",
+    "profile": "3 years experience. Python, PyTorch, FastAPI. Bengaluru, India.",
+    "prefs": { "locations": ["bengaluru", "india", "remote"], "yearsExperience": 3 },
+    "job": {
+      "title": "Founding AI Engineer",
+      "company": "Ledgerline",
+      "location": "Bengaluru, India (on-site)",
+      "text": "First engineering hire. You will build the product from scratch: LLM pipelines over financial documents, evaluation harnesses, and the serving layer. Python required. You should be comfortable owning ambiguous problems and talking to customers. 2-6 years of experience."
+    },
+    "expected": "apply",
+    "why": "matches the profile's startup and document-AI experience"
+  },
+  {
+    "id": "c9",
+    "profile": "3 years experience. Python, PyTorch, FastAPI. Bengaluru, India.",
+    "prefs": { "locations": ["bengaluru", "india", "remote"], "yearsExperience": 3 },
+    "job": {
+      "title": "Applied Scientist II",
+      "company": "Vantage Cloud",
+      "location": "Hyderabad, India",
+      "text": "Work on ranking and recommendation models at scale. 4+ years of applied ML experience required. Strong Python and experience with large-scale training infrastructure. Hybrid, three days a week in Hyderabad."
+    },
+    "expected": "skip",
+    "why": "different city than the ones asked for, and 4+ years is above the profile"
+  },
+  {
+    "id": "c10",
+    "profile": "3 years experience. Python, PyTorch, FastAPI. Bengaluru, India.",
+    "prefs": { "locations": ["bengaluru", "india", "remote"], "yearsExperience": 3 },
+    "job": {
+      "title": "ML Engineer (contract, 6 months)",
+      "company": "Onward Health",
+      "location": "Remote (India)",
+      "text": "Six month contract. Build a document triage model for medical claims: PyTorch, FastAPI, and evaluation on messy real data. 2+ years of Python. Contractors welcome. Day rate negotiable."
+    },
+    "expected": "apply",
+    "why": "eligible and a good fit, though a contract rather than a full-time role"
+  }
+]
