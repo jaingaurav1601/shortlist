@@ -226,6 +226,7 @@ async function startRun() {
   $('#runhint').textContent = 'Running. This takes 40-90 seconds.';
   hide($('#packwrap'));
   hide($('#planwrap'));
+  hide($('#empty'));
   show($('#runwrap'));
   $('#events').innerHTML = '';
   setPill('running');
@@ -240,7 +241,16 @@ async function startRun() {
   const res = await fetch(api('run-background'), {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ runId, request, profile, prefs: readPrefs(), workspaceId: id }),
+    body: JSON.stringify({
+      runId,
+      request,
+      profile,
+      prefs: readPrefs(),
+      workspaceId: id,
+      // The browser keeps the memory of what has already been shown, so it
+      // survives the host restarting the container.
+      seenIds: JSON.parse(localStorage.getItem('shortlist.seen') || '[]'),
+    }),
   });
   if (!res.ok) {
     $('#run').disabled = false;
@@ -275,7 +285,12 @@ async function poll() {
   $('#runhint').textContent = data.status === 'done'
     ? 'Done. Review the notes below, then publish if you are happy.'
     : 'The run stopped without a pack. The reason is in the progress list above.';
-  if (data.pack) renderPack(data.pack);
+  if (data.pack) {
+    renderPack(data.pack);
+    if (Array.isArray(data.pack.seenIds)) {
+      localStorage.setItem('shortlist.seen', JSON.stringify(data.pack.seenIds.slice(-500)));
+    }
+  }
 }
 
 function openModal() {
