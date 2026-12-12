@@ -286,3 +286,7 @@ button.link {
 
 .empty .emptylist { margin: 0 0 12px; padding-left: 20px; }
 .empty .emptylist li { margin-bottom: 8px; font-size: 14px; }
+
+.rolefoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.rolefoot .pick { margin-top: 0; }
+button.ghost.small { padding: 6px 12px; font-size: 13px; }
