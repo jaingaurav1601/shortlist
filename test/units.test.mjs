@@ -81,3 +81,13 @@ test('dedupe drops the same role posted twice under one company', () => {
   const out = dedupe(jobs);
   assert.equal(out.length, 2);
 });
+
+test('location guard blocks a posting limited to a place outside the list', async () => {
+  const { locationBlock } = await import('../lib/agent.mjs');
+  const prefs = { locations: ['bengaluru', 'india', 'remote'] };
+  assert.match(locationBlock({ location: 'Remote (Poland)' }, prefs) || '', /Poland/);
+  assert.match(locationBlock({ location: 'Remote (Boston HQ)' }, prefs) || '', /Boston/);
+  assert.equal(locationBlock({ location: 'Remote (Worldwide)' }, prefs), null);
+  assert.equal(locationBlock({ location: 'Bengaluru, India' }, prefs), null);
+  assert.equal(locationBlock({ location: 'Remote' }, prefs), null);
+});
