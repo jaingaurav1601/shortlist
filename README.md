@@ -35,7 +35,7 @@ What it saves is not the typing. It is the reading, and the decision about which
 ## What it does, step by step
 
 1. **Plan.** The model turns one sentence into a plan: search phrases, which location words count, how many roles to shortlist. The plan is shown before any tool runs.
-2. **Search.** Four public job feeds, queried in parallel, no API keys: Arbeitnow, Remotive, Remote OK, and the Hacker News "Who is hiring?" thread. Each source reports its own success or failure in the UI.
+2. **Search.** Five public job feeds, queried in parallel, no API keys: Arbeitnow, Remotive, Remote OK, Jobicy, and the Hacker News "Who is hiring?" thread. Each source reports its own success or failure in the UI.
 3. **Filter.** Duplicates across boards are collapsed, roles seen in earlier runs are dropped, and postings outside the places asked for are removed.
 4. **Liveness check.** Every surviving posting is fetched. A 404 means the listing is dead and it is dropped before anyone writes a note for it.
 5. **Screen, eligibility first.** The model gets each posting and the CV. It decides eligibility (a hard blocker) before fit (a score), and has to quote the exact phrase that killed a posting. This is the part most job tools get backwards.
@@ -135,7 +135,14 @@ node scripts/dry-run.mjs     # full run in the terminal
 
 Ten hand-labelled postings against one profile: four that a good screener should accept, five it should reject, one that is genuinely ambiguous and should be escalated rather than guessed. `eval/run-eval.mjs` scores the model and the deterministic fallback on the same set so the two numbers are comparable. Results are written to `eval/results.json`.
 
-_Results filled in after the first run with a real key; see `eval/results.json` for the exact table._
+Run on 12 December 2026 with Gemini 3.1 Flash Lite:
+
+| | Correct | Escalated | Wrong |
+| --- | --- | --- | --- |
+| Model screening | **9 / 10** | 0 | 1 |
+| Deterministic fallback | 5 / 10 | 0 | 5 |
+
+The one model miss is the deliberately ambiguous posting, where it said "apply" instead of escalating. The fallback scores five of ten, which is the honest measure of what the app does when no model is configured: it rejects the obvious mismatches and has no judgement about the rest. Full table in `eval/results.json`.
 
 ## What runs where
 
@@ -143,8 +150,8 @@ _Results filled in after the first run with a real key; see `eval/results.json` 
 | --- | --- |
 | Host | Render free web service, Docker, Oregon. Sleeps after 15 minutes idle; first visit takes about a minute to wake. |
 | State | In-process memory on the server, plus the browser carrying the seen-roles list, so a restart does not repeat roles. |
-| Model | Google Gemini free tier when `GEMINI_API_KEY` is set. With no key the app runs the deterministic fallback and says so in the UI. |
-| Jobs | Arbeitnow, Remotive, Remote OK, Hacker News, all public, none require a key. |
+| Model | Google Gemini (3.1 Flash Lite) on the free tier, key held in the host's environment. With no key the app runs the deterministic fallback and says so in the UI. |
+| Jobs | Arbeitnow, Remotive, Remote OK, Jobicy and Hacker News, all public, none require a key. |
 
 ## Limits, honestly
 
