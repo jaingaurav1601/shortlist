@@ -183,8 +183,21 @@ function renderPack(pack) {
       ${role.audit?.unsupported?.length
     ? `<p class="audit">Audit removed ${role.audit.unsupported.length} unsupported claim(s): ${role.audit.unsupported.map(esc).join('; ')}</p>`
     : '<p class="audit clean">Audit passed: every claim traces back to your CV.</p>'}
-      <label class="pick"><input type="checkbox" checked data-id="${esc(role.id)}"> Include in the published pack</label>
+      <div class="rolefoot">
+        <button type="button" class="ghost small" data-copy="${esc(role.id)}">Copy note</button>
+        <label class="pick"><input type="checkbox" checked data-id="${esc(role.id)}"> Include in the published pack</label>
+      </div>
     `;
+    card.querySelector('[data-copy]').addEventListener('click', async (ev) => {
+      const btn = ev.currentTarget;
+      try {
+        await navigator.clipboard.writeText(role.note);
+        btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = 'Copy note'; }, 1500);
+      } catch {
+        btn.textContent = 'Copy failed';
+      }
+    });
     card.querySelector('input[type="checkbox"]').addEventListener('change', (ev) => {
       if (ev.target.checked) state.selected.add(role.id);
       else state.selected.delete(role.id);
