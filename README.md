@@ -155,7 +155,8 @@ The one model miss is the deliberately ambiguous posting, where it said "apply" 
 
 ## Limits, honestly
 
-- The job feeds skew remote and EU/US. For a Bengaluru-specific search it is thinner than LinkedIn, which is not available as a free API. The agent says how many postings it actually saw, so the gap is visible.
+- The free job feeds skew remote and Western. A search for Bengaluru-only roles often returns one or two postings, and sometimes none; a search that includes worldwide-remote roles does better. LinkedIn and Naukri have no free API, so this is the ceiling of what the app can see. It reports how many postings it actually found, so the gap is never hidden.
+- A deterministic location guard overrides the model: if a posting names a place outside the person's list and does not say worldwide, it is dropped even when the model said apply. In testing the model was too generous about "Remote (Poland)" and the guard caught it.
 - The audit catches claims that contradict or are absent from the CV. It cannot catch a true claim that is simply a bad fit for the role.
 - Eligibility is judged from the posting text. If a posting hides a requirement in an application form, the agent cannot see it; that is what the "ask" verdict is for.
 - Published packs are public to anyone with the link, by design, and are not indexed.
