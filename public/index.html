@@ -4,40 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shortlist — an agent that finishes your job hunt</title>
-<meta name="description" content="An agent that searches real job feeds, judges eligibility before fit, drafts your applications, audits them against your CV, and stops before anything is published.">
+<meta name="description" content="An agent that searches live job feeds and company boards, judges eligibility before fit, drafts your applications, audits them against your CV, and stops before anything is published.">
 <link rel="stylesheet" href="/styles.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f766e'/><path d='M9 17l5 5 9-11' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2334d399'/><path d='M9 17l5 5 9-11' stroke='%2307080c' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 </head>
 <body>
-<header class="top">
-  <div class="brand">
+<div class="aurora" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="hero">
+  <div class="brandline">
     <span class="mark" aria-hidden="true">✓</span>
-    <span>Shortlist</span>
+    <span class="name">Shortlist</span>
+    <span class="live"><i></i> live</span>
   </div>
-  <p class="tagline">An agent that runs one person's weekly job hunt end to end.</p>
-  <p class="built-for">Built for <strong>Gaurav</strong> · AI engineering roles · Bengaluru and remote</p>
+  <h1>One sentence in.<br><em>Ten real roles out</em>, applications drafted.</h1>
+  <p class="sub">It searches live job feeds and 72 company boards, drops anything you cannot legally take, screens what is left against your CV, drafts a note per role, audits every claim, then stops and waits for you.</p>
+  <div class="statrow" id="stats">
+    <div class="stat"><b data-count="6">6</b><span>live sources</span></div>
+    <div class="stat"><b data-count="72">72</b><span>company boards</span></div>
+    <div class="stat"><b data-count="0" id="statpulled">0</b><span>postings pulled</span></div>
+    <div class="stat"><b data-count="0" id="statscreened">0</b><span>screened</span></div>
+    <div class="stat"><b data-count="0" id="statshort">0</b><span>shortlisted</span></div>
+  </div>
 </header>
 
 <main class="grid">
   <section class="left">
-    <div class="card">
+    <div class="card pad">
       <label class="label" for="request">What do you want this week?</label>
-      <textarea id="request" rows="3" placeholder="Find me AI engineer roles in Bengaluru or remote India that I can actually get, and prep the applications.">Find me AI engineer roles in Bengaluru or remote India I can actually get, and prep the applications.</textarea>
+      <textarea id="request" rows="3" placeholder="Say it however you like. Find me AI engineer roles in Bengaluru or remote India that I can actually get, and prep the applications.">Find me AI engineer roles in Bengaluru or remote India I can actually get, and prep the applications.</textarea>
       <div class="chips" id="examples">
         <button type="button" data-fill="Find me ML engineer roles in Bengaluru, 2-4 years experience, and draft the notes.">ML roles, Bengaluru</button>
         <button type="button" data-fill="Find remote founding-engineer roles for someone with a fintech and credit-risk background.">Founding engineer, remote</button>
         <button type="button" data-fill="Find AI engineer roles I am eligible for, skip anything that needs a work visa.">Eligible only</button>
+        <button type="button" data-fill="Find product-engineering roles at seed-stage startups that hire from India.">Seed-stage startups</button>
       </div>
-      <button id="run" class="primary">Run the agent</button>
-      <p class="hint" id="runhint">It searches four live job feeds, screens eligibility first, drafts and audits each note, then stops before publishing.</p>
+      <button id="run" class="primary"><span>Run the agent</span></button>
+      <p class="hint" id="runhint">Free, no key, no card. It reads public feeds and company boards, then stops before publishing anything.</p>
     </div>
 
-    <div class="card">
+    <div class="card pad">
       <div class="cardhead">
-        <label class="label" for="profile">Your profile</label>
+        <span class="label">Your profile</span>
         <button type="button" id="sample" class="link">Load a sample</button>
       </div>
-      <textarea id="profile" rows="10" placeholder="Paste your CV or a short profile. The agent will only ever claim things that are in here."></textarea>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab on" id="tabpaste" role="tab" aria-selected="true">Paste</button>
+        <button type="button" class="tab" id="tabupload" role="tab" aria-selected="false">Upload CV</button>
+      </div>
+      <div id="panepaste">
+        <textarea id="profile" rows="9" placeholder="Paste your CV or a short profile. The agent will only ever claim things that are in here."></textarea>
+      </div>
+      <div id="paneupload" class="hidden">
+        <label class="drop" id="cvdrop" for="cvfile">
+          <input id="cvfile" type="file" accept=".pdf,.txt,.md,.markdown,.csv,.json" hidden>
+          <span class="dropicon" aria-hidden="true">↑</span>
+          <span class="droptext"><b>Drop a CV here</b> or click to choose a file</span>
+          <span class="dropsub">PDF, TXT or MD, up to 6 MB. Read on the server, stored nowhere.</span>
+        </label>
+        <p class="cvstatus" id="cvstatus"></p>
+        <textarea id="profile2" rows="9" class="hidden" placeholder="The text of your CV appears here, and you can edit it."></textarea>
+      </div>
       <div class="row">
         <div class="field">
           <label for="locations">Places that count</label>
@@ -54,68 +82,65 @@
   </section>
 
   <section class="right">
-    <div id="empty" class="card empty">
+    <div id="empty" class="card pad empty">
       <h2 class="section">What happens when you press run</h2>
       <ol class="emptylist">
         <li><b>Plan.</b> Your sentence becomes a plan you can read before anything runs.</li>
-        <li><b>Search.</b> Four public job feeds, queried in parallel, each one reporting whether it answered.</li>
-        <li><b>Eligibility, then fit.</b> Postings that cannot work for you are dropped with the line that killed them.</li>
+        <li><b>Search.</b> Six public sources and 72 company boards, queried in parallel, each reporting whether it answered.</li>
+        <li><b>Eligibility, then fit.</b> Postings that cannot work for you are dropped, with the line that killed them.</li>
         <li><b>Draft and audit.</b> One short note per role, then a second pass that deletes anything your CV does not support.</li>
         <li><b>Stop.</b> Nothing is published until you read the pack and say yes.</li>
       </ol>
-      <p class="hint">Paste a CV on the left, or load the sample, then press run. A full run takes about 60–120 seconds.</p>
     </div>
 
-    <div id="planwrap" class="card hidden">
-      <h2 class="section">The plan</h2>
-      <p class="understood" id="understood"></p>
-      <ol id="plan" class="plan"></ol>
-    </div>
-
-    <div id="runwrap" class="card hidden">
-      <div class="cardhead">
-        <h2 class="section">Progress</h2>
-        <span id="statuspill" class="pill">running</span>
+    <div id="runwrap" class="hidden">
+      <div class="card pad">
+        <div class="cardhead">
+          <h2 class="section">The run</h2>
+          <span id="statuspill" class="pill">running</span>
+        </div>
+        <p class="understood" id="understood"></p>
+        <div class="pipeline" id="pipeline" aria-label="Pipeline"></div>
+        <div id="warnings" class="warnings hidden"></div>
+        <ol id="events" class="events" aria-live="polite"></ol>
       </div>
-      <div id="warnings" class="warnings hidden"></div>
-      <ol id="events" class="events"></ol>
+      <div id="planwrap" class="card pad hidden">
+        <h2 class="section">The plan</h2>
+        <ol id="plan" class="plan"></ol>
+      </div>
     </div>
 
     <div id="packwrap" class="hidden">
-      <div class="packhead">
-        <h2 class="section">The pack</h2>
-        <span id="packmeta" class="muted"></span>
-      </div>
-      <div id="roles"></div>
-
-      <div class="publish card">
+      <div class="card pad packhead">
         <div>
-          <h3>Publish</h3>
-          <p class="muted" id="publishhint">This is the only step that cannot be undone: it creates a public page with the selected notes and records those roles as applied.</p>
+          <h2 class="section">The shortlist</h2>
+          <p class="packmeta" id="packmeta"></p>
         </div>
-        <button id="publish" class="primary">Review and publish</button>
+        <button id="publish" class="primary compact">Review and publish</button>
       </div>
-      <p id="published" class="published hidden"></p>
+      <div id="roles" class="roles"></div>
     </div>
+
+    <div id="published" class="card pad published hidden"></div>
   </section>
 </main>
 
-<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modaltitle">
-  <div class="modalbox">
-    <h3 id="modaltitle">Publish this pack?</h3>
-    <p class="muted">This creates a public link. Anything with the link can read it. These are the notes that will be in it:</p>
-    <ul id="modallist"></ul>
+<div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modaltitle">
+  <div class="modalsheet">
+    <h2 id="modaltitle">Publish this pack</h2>
+    <p class="modalnote">This creates a public page with the roles you keep. Nothing is sent to any employer.</p>
+    <ul id="modallist" class="modallist"></ul>
     <div class="modalactions">
-      <button id="cancel" class="ghost">Cancel</button>
-      <button id="confirm" class="primary">Yes, publish</button>
+      <button type="button" class="ghost" id="cancel">Cancel</button>
+      <button type="button" class="primary" id="confirm">Publish</button>
     </div>
   </div>
 </div>
 
 <footer class="foot">
-  <p>Job data from <a href="https://www.arbeitnow.com/" rel="noopener">Arbeitnow</a>, <a href="https://remotive.com/" rel="noopener">Remotive</a>, <a href="https://remoteok.com/" rel="noopener">Remote OK</a> and <a href="https://news.ycombinator.com/" rel="noopener">Hacker News</a>. Model: Google Gemini free tier. Nothing here sends an application on your behalf.</p>
+  <span>Shortlist · built for Gaurav · AI engineering roles, Bengaluru and remote</span>
 </footer>
 
-<script src="/app.js" type="module"></script>
+<script type="module" src="/app.js"></script>
 </body>
 </html>
