@@ -13,7 +13,6 @@ COPY lib ./lib
 COPY netlify/functions ./netlify/functions
 COPY public ./public
 COPY scripts ./scripts
-COPY 1-shortlist-demo.mp4 ./
 
 EXPOSE 7860
 CMD ["node", "scripts/serve.mjs"]
