@@ -5,7 +5,210 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shortlist — an agent that finishes your job hunt</title>
 <meta name="description" content="An agent that searches live job feeds and company boards, judges eligibility before fit, drafts your applications, audits them against your CV, and stops before anything is published.">
-<link rel="stylesheet" href="/styles.css">
+<style>
+:root{
+  --bg:#07080c; --bg2:#0b0d13; --panel:#0e1118; --panel2:#12161f; --line:#1d2432; --line2:#2a3345;
+  --ink:#e9edf5; --muted:#8d97ab; --dim:#5d6879;
+  --accent:#34d399; --accent2:#7c9cff; --warn:#fbbf24; --bad:#f87171;
+  --r:16px; --shadow:0 20px 60px -30px rgba(0,0,0,.9);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+.aurora{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.aurora span{position:absolute;display:block;border-radius:50%;filter:blur(90px);opacity:.28;animation:drift 26s var(--ease) infinite alternate}
+.aurora .a1{width:52vw;height:52vw;left:-10vw;top:-14vw;background:radial-gradient(circle,#34d399,transparent 65%)}
+.aurora .a2{width:46vw;height:46vw;right:-12vw;top:2vw;background:radial-gradient(circle,#7c9cff,transparent 65%);animation-delay:-8s}
+.aurora .a3{width:40vw;height:40vw;left:28vw;top:34vw;background:radial-gradient(circle,#22d3ee,transparent 68%);animation-delay:-15s;opacity:.16}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(4vw,3vw,0) scale(1.15)}}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:radial-gradient(#fff 1px,transparent 1px);background-size:3px 3px}
+
+.hero{max-width:1180px;margin:0 auto;padding:54px 24px 10px}
+.brandline{display:flex;align-items:center;gap:10px;animation:up .7s var(--ease) both}
+.mark{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:14px;
+  color:#07080c;background:linear-gradient(145deg,#34d399,#22d3ee);box-shadow:0 6px 22px -8px #34d399}
+.name{font-weight:700;letter-spacing:-.02em;font-size:17px}
+.live{display:inline-flex;align-items:center;gap:6px;margin-left:6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:1px solid rgba(52,211,153,.3);background:rgba(52,211,153,.08);padding:3px 9px;border-radius:999px}
+.live i{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(52,211,153,.55)}50%{opacity:.55;box-shadow:0 0 0 6px rgba(52,211,153,0)}}
+.hero h1{margin:26px 0 14px;font-size:clamp(30px,4.4vw,54px);line-height:1.06;letter-spacing:-.035em;font-weight:750;
+  animation:up .8s .05s var(--ease) both}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,#34d399,#7c9cff 60%,#22d3ee);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{max-width:760px;color:var(--muted);font-size:16px;margin:0 0 26px;animation:up .8s .12s var(--ease) both}
+.statrow{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px;animation:up .8s .2s var(--ease) both}
+.stat{flex:1 1 130px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.03),transparent);
+  border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{font-size:11.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.grid{max-width:1180px;margin:0 auto;padding:8px 24px 80px;display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:18px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.left{display:flex;flex-direction:column;gap:18px;position:sticky;top:18px}
+@media (max-width:900px){.left{position:static}}
+.right{display:flex;flex-direction:column;gap:18px;min-width:0}
+
+.card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));border:1px solid var(--line);
+  border-radius:var(--r);box-shadow:var(--shadow)}
+.card.pad{padding:18px}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.label{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.section{margin:0;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600}
+
+textarea,input[type=text],input[type=number]{width:100%;background:#0a0d13;border:1px solid var(--line);color:var(--ink);
+  border-radius:12px;padding:12px 13px;font:inherit;font-size:14px;resize:vertical;transition:border-color .2s,box-shadow .2s}
+textarea:focus,input:focus{outline:none;border-color:rgba(52,211,153,.55);box-shadow:0 0 0 3px rgba(52,211,153,.12)}
+textarea::placeholder,input::placeholder{color:#4a5464}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 14px}
+.chips button{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);border-radius:999px;
+  padding:5px 11px;font-size:12.5px;cursor:pointer;transition:.2s var(--ease)}
+.chips button:hover{color:var(--ink);border-color:var(--line2);transform:translateY(-1px)}
+
+.primary{position:relative;width:100%;border:0;border-radius:12px;padding:13px 18px;font:inherit;font-weight:650;cursor:pointer;
+  color:#05130d;background:linear-gradient(100deg,#34d399,#4ade80 55%,#22d3ee);overflow:hidden;
+  transition:transform .18s var(--ease),box-shadow .25s,filter .2s}
+.primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 14px 34px -16px rgba(52,211,153,.9)}
+.primary:disabled{filter:saturate(.35) brightness(.75);cursor:progress}
+.primary.compact{width:auto;padding:10px 16px;font-size:14px}
+.primary::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.5),transparent 70%);
+  transform:translateX(-120%);animation:sheen 3.6s var(--ease) infinite}
+@keyframes sheen{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.ghost{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 14px;
+  font:inherit;font-size:13.5px;cursor:pointer;transition:.2s}
+.ghost:hover{border-color:var(--line2);background:rgba(255,255,255,.08)}
+.ghost.small{padding:6px 10px;font-size:12.5px}
+.link{background:none;border:0;color:var(--accent);font:inherit;font-size:13px;cursor:pointer;padding:0}
+.link:hover{text-decoration:underline}
+.hint{color:var(--dim);font-size:12.5px;margin:10px 0 0}
+.saved{color:var(--dim);font-size:11.5px;margin:12px 0 0}
+
+.tabs{display:flex;gap:4px;background:#0a0d13;border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:11px}
+.tab{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-size:13px;padding:7px;border-radius:7px;cursor:pointer;transition:.2s}
+.tab.on{background:rgba(52,211,153,.12);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(52,211,153,.25)}
+.drop{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:22px 16px;cursor:pointer;
+  border:1.5px dashed var(--line2);border-radius:14px;background:rgba(255,255,255,.015);transition:.25s var(--ease)}
+.drop:hover,.drop.over{border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.06);transform:translateY(-1px)}
+.dropicon{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(52,211,153,.14);color:var(--accent);font-weight:700}
+.droptext b{color:var(--ink)}
+.droptext{font-size:13.5px;color:var(--muted)}
+.dropsub{font-size:11.5px;color:var(--dim)}
+.cvstatus{font-size:12.5px;margin:9px 0 0;min-height:18px;color:var(--muted)}
+.cvstatus.ok{color:var(--accent)}
+.cvstatus.bad{color:var(--bad)}
+
+.row{display:flex;gap:10px;margin-top:12px}
+.field{flex:1}
+.field.narrow{flex:0 0 96px}
+.field label{display:block;font-size:11.5px;color:var(--dim);margin-bottom:5px;letter-spacing:.06em}
+.check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)}
+.check input{accent-color:var(--accent)}
+
+.empty .emptylist{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:13.5px;line-height:1.75}
+.empty .emptylist b{color:var(--ink)}
+.understood{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+
+.pipeline{display:flex;align-items:center;gap:0;margin:6px 0 16px;overflow-x:auto;padding-bottom:4px}
+.pnode{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:64px;position:relative;flex:0 0 auto}
+.pdot{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line2);background:#0a0d13;display:grid;place-items:center;
+  font-size:10px;color:var(--dim);transition:.35s var(--ease)}
+.pnode .plabel{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);white-space:nowrap;transition:.3s}
+.pnode .pcount{font-size:11px;color:var(--accent);font-variant-numeric:tabular-nums;min-height:14px}
+.pnode.on .pdot{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 4px rgba(52,211,153,.12);animation:pulse 1.6s infinite}
+.pnode.on .plabel{color:var(--ink)}
+.pnode.done .pdot{background:var(--accent);border-color:var(--accent);color:#05130d}
+.pnode.done .plabel{color:var(--muted)}
+.pline{flex:1 1 auto;height:1.5px;background:var(--line);position:relative;min-width:10px}
+.pline.done{background:linear-gradient(90deg,var(--accent),rgba(52,211,153,.25))}
+
+.events{list-style:none;margin:0;padding:0;max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.events li{display:flex;gap:10px;padding:7px 4px;border-radius:8px;animation:slidein .35s var(--ease) both}
+.events li:hover{background:rgba(255,255,255,.025)}
+@keyframes slidein{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.dot{width:7px;height:7px;border-radius:50%;margin-top:7px;flex:0 0 auto;background:var(--dim)}
+.dot.running{background:var(--accent2);animation:pulse 1.4s infinite}
+.dot.failed{background:var(--bad)}
+.dot.empty{background:var(--warn)}
+.t{font-size:13.5px;color:var(--ink)}
+.d{font-size:12px;color:var(--dim);margin-top:1px}
+.tool{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--accent2);
+  background:rgba(124,156,255,.1);border-radius:5px;padding:1px 5px;margin-left:7px;vertical-align:1px}
+.pill{font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:999px;
+  border:1px solid rgba(124,156,255,.35);color:var(--accent2);background:rgba(124,156,255,.1)}
+.pill.done{border-color:rgba(52,211,153,.4);color:var(--accent);background:rgba(52,211,153,.1)}
+.pill.failed{border-color:rgba(248,113,113,.4);color:var(--bad);background:rgba(248,113,113,.1)}
+.pill.empty{border-color:rgba(251,191,36,.4);color:var(--warn);background:rgba(251,191,36,.1)}
+
+.plan{margin:0;padding-left:18px;color:var(--muted);font-size:13.5px;line-height:1.9}
+.plan b{color:var(--ink)}
+.why{display:block;color:var(--dim);font-size:12px}
+.warnings{border:1px solid rgba(251,191,36,.28);background:rgba(251,191,36,.07);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.warnings p{margin:0;font-size:12.5px;color:#f8d68a}
+
+.packhead{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:4px}
+.packmeta{margin:4px 0 0;color:var(--muted);font-size:13px}
+.roles{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.role{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));border:1px solid var(--line);
+  border-radius:var(--r);padding:16px;animation:cardin .5s var(--ease) both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes cardin{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:none}}
+.role header{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.role h3{margin:0;font-size:16px;letter-spacing:-.01em}
+.role .co{color:var(--muted);font-weight:500}
+.role .meta{margin:5px 0 0;font-size:12.5px;color:var(--dim)}
+.role .meta a{color:var(--accent2);text-decoration:none}
+.role .meta a:hover{text-decoration:underline}
+.fit{position:relative;width:52px;height:52px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  background:conic-gradient(var(--accent) calc(var(--fit,0)*1%),rgba(255,255,255,.07) 0)}
+.fit::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#0b0e14}
+.fit b{position:relative;font-size:14px;font-variant-numeric:tabular-nums}
+.fit span{position:absolute;bottom:-16px;left:0;right:0;text-align:center;font-size:9.5px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.role h4{margin:14px 0 5px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.role ul{margin:0;padding-left:16px;color:var(--muted);font-size:13px;line-height:1.65}
+.role .note{color:#c9d2e0;font-size:13.5px;background:rgba(255,255,255,.03);border-left:2px solid rgba(52,211,153,.5);
+  padding:9px 12px;border-radius:0 8px 8px 0;margin:0}
+.role .audit{font-size:12px;color:var(--warn);margin:9px 0 0}
+.role .audit.clean{color:var(--accent)}
+.rolefoot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px;flex-wrap:wrap}
+.pick{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted)}
+.pick input{accent-color:var(--accent)}
+details.card{padding:14px 16px;margin-top:12px;color:var(--muted);font-size:13px}
+details.card summary{cursor:pointer;color:var(--ink)}
+details.card ul{margin:10px 0 0;padding-left:18px;line-height:1.7;font-size:12.5px}
+
+.published{border-color:rgba(52,211,153,.4);background:linear-gradient(180deg,rgba(52,211,153,.12),rgba(52,211,153,.03));
+  animation:cardin .5s var(--ease) both}
+.published a{color:#8ff0c8;font-weight:600}
+.published .big{font-size:17px;margin:0 0 6px}
+.published p{margin:0;color:#bfe9d8;font-size:13.5px}
+
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(3,5,9,.72);backdrop-filter:blur(6px);
+  animation:fade .25s var(--ease) both;padding:20px}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modalsheet{width:min(520px,100%);background:var(--panel2);border:1px solid var(--line2);border-radius:18px;padding:22px;
+  box-shadow:0 40px 90px -40px #000;animation:cardin .35s var(--ease) both}
+.modalsheet h2{margin:0 0 6px;font-size:19px;letter-spacing:-.02em}
+.modalnote{color:var(--muted);font-size:13px;margin:0 0 14px}
+.modallist{list-style:none;margin:0;padding:0;max-height:210px;overflow:auto;font-size:13px;color:var(--muted)}
+.modallist li{padding:6px 0;border-bottom:1px solid var(--line)}
+.modalactions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+
+.foot{max-width:1180px;margin:0 auto;padding:0 24px 40px;color:var(--dim);font-size:12px}
+.hidden{display:none !important}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  .aurora span{animation:none}
+}
+
+</style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2334d399'/><path d='M9 17l5 5 9-11' stroke='%2307080c' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 </head>
 <body>
@@ -141,6 +344,493 @@
   <span>Shortlist · built for Gaurav · AI engineering roles, Bengaluru and remote</span>
 </footer>
 
-<script type="module" src="/app.js"></script>
+<script type="module">
+// Frontend. No framework: the interesting part is on the server, and a small
+// file is easier to read in a review.
+
+const $ = (sel) => document.querySelector(sel);
+const api = (path) => `/.netlify/functions/${path}`;
+
+const SAMPLE_CV = `Gaurav Jain — AI engineer, Bengaluru
+3 years building data and ML systems in production.
+
+Experience
+- Co-founder & CTO, Rein (2026). Built a verification control plane for invoice-based lending: document extraction, rule checks and an audit trail, used by two design partners.
+- CRO / engineer, Snapbooks (2026). Accounting assistant over WhatsApp: 1,000+ registered users, 100+ weekly active. Wrote the extraction and reconciliation pipeline in Python.
+- Credit risk associate, Goldman Sachs (2023-2025). Owned tail-risk models on a ~$100B asset-backed securities portfolio; the numbers went into memos read by credit leadership.
+- Built LLM tool-calling agents with retrieval over private documents; deployed on Azure Functions with Cosmos DB.
+
+Education
+- IIT Kharagpur, Integrated Masters in Mathematics and Computing, 2024.
+
+Skills: Python, TypeScript, SQL, PyTorch, FastAPI, Postgres, Azure, LLM tool calling, RAG, evaluation harnesses.
+
+Looking for: AI or ML engineering roles, Bengaluru or remote India, 2-4 years of experience level, product-focused teams.`;
+
+const PIPE = [
+  ['plan', 'Plan'], ['search', 'Search'], ['filter', 'Filter'], ['live', 'Live'],
+  ['screen', 'Screen'], ['rank', 'Rank'], ['draft', 'Draft'], ['audit', 'Audit'], ['done', 'Pack'],
+];
+
+const state = {
+  workspaceId: localStorage.getItem('shortlist.ws') || null,
+  runId: null,
+  poll: null,
+  pack: null,
+  selected: new Set(),
+  seen: new Set(),
+  steps: {},
+  counters: { pulled: 0, screened: 0, short: 0 },
+};
+
+const show = (el) => el.classList.remove('hidden');
+const hide = (el) => el.classList.add('hidden');
+const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// --- small motion helpers -------------------------------------------------
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function tick(el, to, ms = 900) {
+  if (!el) return;
+  const from = Number(el.textContent) || 0;
+  if (reduced || from === to) { el.textContent = String(to); return; }
+  const t0 = performance.now();
+  const step = (t) => {
+    const p = Math.min(1, (t - t0) / ms);
+    const eased = 1 - (1 - p) ** 3;
+    el.textContent = String(Math.round(from + (to - from) * eased));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// --- workspace ------------------------------------------------------------
+async function ensureWorkspace() {
+  if (state.workspaceId) return state.workspaceId;
+  const res = await fetch(api('workspace'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({}) });
+  const data = await res.json();
+  state.workspaceId = data.id;
+  localStorage.setItem('shortlist.ws', data.id);
+  return data.id;
+}
+
+async function loadWorkspace() {
+  const id = await ensureWorkspace();
+  const res = await fetch(`${api('workspace')}?id=${encodeURIComponent(id)}`);
+  if (!res.ok) return;
+  const data = await res.json();
+  if (data.profile) { $('#profile').value = data.profile; }
+  const p = data.prefs || {};
+  $('#locations').value = (p.locations || []).join(', ');
+  $('#years').value = p.yearsExperience || '';
+  $('#remote').checked = Boolean(p.remoteOnly);
+  if (data.seen) $('#saved').textContent = `Saved. ${data.seen} postings already seen, ${data.applied || 0} marked applied.`;
+}
+
+let saveTimer;
+function queueSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    const id = await ensureWorkspace();
+    await fetch(api('workspace'), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id, profile: profileText(), prefs: readPrefs() }),
+    });
+    $('#saved').textContent = 'Saved.';
+  }, 700);
+}
+
+function readPrefs() {
+  return {
+    locations: $('#locations').value.split(',').map((s) => s.trim()).filter(Boolean),
+    yearsExperience: Number($('#years').value) || 0,
+    remoteOnly: $('#remote').checked,
+  };
+}
+
+function profileText() {
+  return ($('#profile').value || $('#profile2').value || '').trim();
+}
+
+// --- CV upload ------------------------------------------------------------
+function setCvStatus(text, kind = '') {
+  const el = $('#cvstatus');
+  el.textContent = text;
+  el.className = `cvstatus ${kind}`;
+}
+
+async function readFile(file) {
+  if (!file) return;
+  if (file.size > 6 * 1024 * 1024) { setCvStatus('That file is larger than 6 MB.', 'bad'); return; }
+  setCvStatus(`Reading ${file.name}…`);
+  const buf = await file.arrayBuffer();
+  let binary = '';
+  const bytes = new Uint8Array(buf);
+  for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
+  try {
+    const res = await fetch(api('cv'), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: file.name, base64: btoa(binary) }),
+    });
+    const data = await res.json();
+    if (!data.ok) { setCvStatus(data.error || 'That file could not be read.', 'bad'); return; }
+    const box = $('#profile2');
+    box.value = data.text;
+    box.classList.remove('hidden');
+    show(box);
+    setCvStatus(`${file.name} read: ${data.chars.toLocaleString()} characters of text. Edit it below if anything is missing.`, 'ok');
+    queueSave();
+  } catch {
+    setCvStatus('The upload failed. Try again, or paste the text.', 'bad');
+  }
+}
+
+// --- pipeline -------------------------------------------------------------
+function renderPipelineShell() {
+  const wrap = $('#pipeline');
+  wrap.innerHTML = '';
+  PIPE.forEach(([key, label], i) => {
+    const node = document.createElement('div');
+    node.className = 'pnode';
+    node.dataset.key = key;
+    node.innerHTML = `<div class="pdot"></div><div class="plabel">${label}</div><div class="pcount"></div>`;
+    wrap.appendChild(node);
+    if (i < PIPE.length - 1) {
+      const line = document.createElement('div');
+      line.className = 'pline';
+      wrap.appendChild(line);
+    }
+  });
+}
+
+function advancePipeline(stepKey, counts = {}) {
+  const idx = PIPE.findIndex(([k]) => k === stepKey);
+  if (idx < 0) return;
+  const nodes = [...document.querySelectorAll('.pnode')];
+  const lines = [...document.querySelectorAll('.pline')];
+  nodes.forEach((n, i) => {
+    n.classList.toggle('done', i < idx || stepKey === 'done');
+    n.classList.toggle('on', i === idx && stepKey !== 'done');
+  });
+  lines.forEach((l, i) => l.classList.toggle('done', i < idx));
+  if (counts.pulled) { state.counters.pulled = counts.pulled; tick($('#statpulled'), counts.pulled); }
+  if (counts.screened) { state.counters.screened = counts.screened; tick($('#statscreened'), counts.screened); }
+  if (counts.short) { state.counters.short = counts.short; tick($('#statshort'), counts.short); }
+}
+
+// --- events ---------------------------------------------------------------
+function eventRow(e) {
+  const li = document.createElement('li');
+  const dot = document.createElement('span');
+  dot.className = `dot ${e.status === 'running' ? 'running' : (e.status === 'failed' ? 'failed' : (e.status === 'empty' ? 'empty' : ''))}`;
+  const body = document.createElement('div');
+  const title = document.createElement('div');
+  title.className = 't';
+  title.textContent = e.title || e.step;
+  if (e.tool) {
+    const tag = document.createElement('span');
+    tag.className = 'tool';
+    tag.textContent = e.tool;
+    title.appendChild(tag);
+  }
+  body.appendChild(title);
+  if (e.detail) {
+    const d = document.createElement('div');
+    d.className = 'd';
+    d.textContent = e.detail;
+    body.appendChild(d);
+  }
+  li.append(dot, body);
+  return li;
+}
+
+function renderEvents(events) {
+  const ol = $('#events');
+  let added = false;
+  for (const e of events) {
+    const key = `${e.seq}|${e.status}`;
+    if (state.seen.has(key)) continue;
+    state.seen.add(key);
+    ol.appendChild(eventRow(e));
+    added = true;
+  }
+  if (added) ol.lastElementChild?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+  const last = events[events.length - 1];
+  if (last) {
+    const counts = {};
+    if (last.step === 'filter' && last.data) counts.pulled = last.data.totalFound;
+    if (last.step === 'filter' && last.data) counts.screened = last.data.kept;
+    if (last.step === 'rank' && last.data?.shortlisted) counts.short = last.data.shortlisted.length;
+    advancePipeline(last.step, counts);
+  }
+}
+
+function renderPlan(plan) {
+  if (!plan?.plan) return;
+  $('#understood').textContent = plan.understood || '';
+  const ol = $('#plan');
+  ol.innerHTML = '';
+  for (const step of plan.plan) {
+    const li = document.createElement('li');
+    const b = document.createElement('b');
+    b.textContent = step.title;
+    li.appendChild(b);
+    if (step.tool) {
+      const tag = document.createElement('span');
+      tag.className = 'tool';
+      tag.textContent = step.tool;
+      li.appendChild(tag);
+    }
+    if (step.why) {
+      const why = document.createElement('span');
+      why.className = 'why';
+      why.textContent = step.why;
+      li.appendChild(why);
+    }
+    ol.appendChild(li);
+  }
+  show($('#planwrap'));
+}
+
+function renderWarnings(list) {
+  if (!list?.length) { hide($('#warnings')); return; }
+  $('#warnings').innerHTML = '';
+  for (const w of list) {
+    const p = document.createElement('p');
+    p.textContent = w;
+    $('#warnings').appendChild(p);
+  }
+  show($('#warnings'));
+}
+
+function setPill(status) {
+  const pill = $('#statuspill');
+  pill.textContent = status === 'running' ? 'running' : status;
+  pill.className = `pill ${status === 'running' ? '' : status}`;
+}
+
+// --- pack -----------------------------------------------------------------
+function renderPack(pack) {
+  state.pack = pack;
+  state.selected = new Set(pack.shortlist.map((s) => s.id));
+  $('#packmeta').textContent = `${pack.shortlist.length} roles · ${pack.counts.found} postings pulled · ${pack.counts.screened} screened · ${pack.counts.claims_removed} claim(s) removed by the audit · ${(pack.elapsed_ms / 1000).toFixed(0)}s`;
+  tick($('#statpulled'), pack.counts.found);
+  tick($('#statscreened'), pack.counts.screened);
+  tick($('#statshort'), pack.shortlist.length);
+  const wrap = $('#roles');
+  wrap.innerHTML = '';
+  pack.shortlist.forEach((role, i) => {
+    const card = document.createElement('article');
+    card.className = 'role';
+    card.style.setProperty('--i', String(i));
+    card.style.setProperty('--fit', String(role.fit));
+    card.innerHTML = `
+      <header>
+        <div>
+          <h3>${i + 1}. ${esc(role.title)} <span class="co">at ${esc(role.company)}</span></h3>
+          <p class="meta">${esc(role.location)} · ${esc(role.source)}${role.salary ? ` · ${esc(role.salary)}` : ''} · <a href="${esc(role.url)}" target="_blank" rel="noopener">apply link</a></p>
+        </div>
+        <div class="fit"><b>${role.fit}</b><span>fit</span></div>
+      </header>
+      <h4>Why this one</h4>
+      <ul>${(role.why_fit || []).map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
+      ${(role.gaps || []).length ? `<h4>Gaps to address</h4><ul>${role.gaps.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}
+      <h4>Application note</h4>
+      <p class="note">${esc(role.note)}</p>
+      ${role.audit?.unsupported?.length
+    ? `<p class="audit">Audit removed ${role.audit.unsupported.length} unsupported claim(s): ${role.audit.unsupported.map(esc).join('; ')}</p>`
+    : '<p class="audit clean">Audit passed: every claim traces back to your CV.</p>'}
+      <div class="rolefoot">
+        <button type="button" class="ghost small" data-copy="${esc(role.id)}">Copy note</button>
+        <label class="pick"><input type="checkbox" checked data-id="${esc(role.id)}"> Include in the published pack</label>
+      </div>
+    `;
+    card.querySelector('[data-copy]').addEventListener('click', async (ev) => {
+      const btn = ev.currentTarget;
+      try {
+        await navigator.clipboard.writeText(role.note);
+        btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = 'Copy note'; }, 1500);
+      } catch { btn.textContent = 'Copy failed'; }
+    });
+    card.querySelector('input[type="checkbox"]').addEventListener('change', (ev) => {
+      if (ev.target.checked) state.selected.add(role.id);
+      else state.selected.delete(role.id);
+      updatePublishButton();
+    });
+    wrap.appendChild(card);
+  });
+
+  if (pack.skipped?.length) {
+    const skipped = document.createElement('details');
+    skipped.className = 'card';
+    skipped.innerHTML = `<summary><strong>${pack.skipped.length} roles skipped, with reasons</strong></summary>
+      <ul>${pack.skipped.map((s) => `<li>${esc(s.title)} at ${esc(s.company)} — ${esc(s.reason)}${s.quote ? ` <em>("${esc(s.quote)}")</em>` : ''}</li>`).join('')}</ul>`;
+    wrap.appendChild(skipped);
+  }
+
+  show($('#packwrap'));
+  updatePublishButton();
+}
+
+function updatePublishButton() {
+  const btn = $('#publish');
+  btn.disabled = state.selected.size === 0;
+  btn.textContent = state.selected.size ? `Review and publish ${state.selected.size}` : 'Nothing selected';
+}
+
+// --- run ------------------------------------------------------------------
+async function startRun() {
+  const request = $('#request').value.trim();
+  const profile = profileText();
+  if (request.length < 8) { $('#runhint').textContent = 'Write a sentence about what you want first.'; return; }
+  if (profile.length < 80) { $('#runhint').textContent = 'Paste a profile or upload a CV, so the agent has something true to work from.'; return; }
+
+  const id = await ensureWorkspace();
+  $('#run').disabled = true;
+  $('#runhint').textContent = 'Running. The pipeline fills in as it goes.';
+  hide($('#packwrap'));
+  hide($('#planwrap'));
+  hide($('#empty'));
+  hide($('#published'));
+  show($('#runwrap'));
+  $('#events').innerHTML = '';
+  state.seen = new Set();
+  renderPipelineShell();
+  advancePipeline('plan');
+  setPill('running');
+
+  const bytes = new Uint8Array(9);
+  crypto.getRandomValues(bytes);
+  const runId = `run_${[...bytes].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
+  state.runId = runId;
+
+  const res = await fetch(api('run-background'), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      runId, request, profile, prefs: readPrefs(), workspaceId: id,
+      seenIds: JSON.parse(localStorage.getItem('shortlist.seen') || '[]'),
+    }),
+  });
+  if (!res.ok) {
+    $('#run').disabled = false;
+    state.runId = null;
+    $('#runhint').textContent = res.status === 429
+      ? 'Too many runs in the last hour. Try again a little later.'
+      : 'The run could not start. Check the profile and try again.';
+    setPill('failed');
+    return;
+  }
+  poll();
+}
+
+async function poll() {
+  if (!state.runId) return;
+  const res = await fetch(`${api('status')}?id=${encodeURIComponent(state.runId)}`);
+  if (!res.ok) { state.poll = setTimeout(poll, 1200); return; }
+  const data = await res.json();
+  if (data.plan) renderPlan(data.plan);
+  renderEvents(data.events || []);
+  renderWarnings(data.warnings || []);
+  setPill(data.status);
+  if (data.status === 'running') { state.poll = setTimeout(poll, 1200); return; }
+  $('#run').disabled = false;
+  $('#runhint').textContent = data.status === 'done'
+    ? 'Done. Read the notes, then publish if you are happy.'
+    : 'The run stopped without a pack. The reason is in the progress list.';
+  if (data.pack) {
+    renderPack(data.pack);
+    if (Array.isArray(data.pack.seenIds)) localStorage.setItem('shortlist.seen', JSON.stringify(data.pack.seenIds.slice(-500)));
+  }
+}
+
+// --- publish --------------------------------------------------------------
+function openModal() {
+  const list = $('#modallist');
+  list.innerHTML = '';
+  for (const role of state.pack.shortlist.filter((s) => state.selected.has(s.id))) {
+    const li = document.createElement('li');
+    li.textContent = `${role.title} at ${role.company}`;
+    list.appendChild(li);
+  }
+  show($('#modal'));
+}
+
+async function confirmPublish() {
+  $('#confirm').disabled = true;
+  const res = await fetch(api('publish'), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ runId: state.runId, workspaceId: state.workspaceId, selectedIds: [...state.selected] }),
+  });
+  $('#confirm').disabled = false;
+  hide($('#modal'));
+  if (!res.ok) {
+    $('#published').innerHTML = '<p>Publishing failed. Nothing was published.</p>';
+    show($('#published'));
+    return;
+  }
+  const data = await res.json();
+  const link = new URL(data.url, location.href).href;
+  $('#published').innerHTML = `<p class="big">Published. ${data.count} role(s) marked applied.</p>
+    <p><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p>
+    <p class="hint">That page is public and lists the roles you kept. Nothing was sent to any employer.</p>`;
+  show($('#published'));
+  $('#published').scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+}
+
+// --- wiring ---------------------------------------------------------------
+$('#run').addEventListener('click', startRun);
+$('#publish').addEventListener('click', openModal);
+$('#cancel').addEventListener('click', () => hide($('#modal')));
+$('#confirm').addEventListener('click', confirmPublish);
+$('#profile').addEventListener('input', queueSave);
+$('#profile2').addEventListener('input', queueSave);
+$('#locations').addEventListener('input', queueSave);
+$('#years').addEventListener('input', queueSave);
+$('#remote').addEventListener('change', queueSave);
+
+$('#tabpaste').addEventListener('click', () => {
+  $('#tabpaste').classList.add('on'); $('#tabupload').classList.remove('on');
+  $('#tabpaste').setAttribute('aria-selected', 'true'); $('#tabupload').setAttribute('aria-selected', 'false');
+  show($('#panepaste')); hide($('#paneupload'));
+});
+$('#tabupload').addEventListener('click', () => {
+  $('#tabupload').classList.add('on'); $('#tabpaste').classList.remove('on');
+  $('#tabupload').setAttribute('aria-selected', 'true'); $('#tabpaste').setAttribute('aria-selected', 'false');
+  show($('#paneupload')); hide($('#panepaste'));
+  if ($('#profile2').value) $('#profile').value = $('#profile2').value;
+});
+
+$('#cvfile').addEventListener('change', (ev) => readFile(ev.target.files?.[0]));
+const drop = $('#cvdrop');
+['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (ev) => { ev.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (ev) => { ev.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (ev) => readFile(ev.dataTransfer?.files?.[0]));
+
+$('#sample').addEventListener('click', () => {
+  $('#profile').value = SAMPLE_CV;
+  $('#profile2').value = SAMPLE_CV;
+  $('#locations').value = 'bengaluru, india, remote';
+  $('#years').value = '3';
+  queueSave();
+});
+for (const btn of document.querySelectorAll('#examples button')) {
+  btn.addEventListener('click', () => { $('#request').value = btn.dataset.fill; });
+}
+
+// First paint: numbers tick up, saved profile loads.
+requestAnimationFrame(() => {
+  for (const el of document.querySelectorAll('[data-count]')) {
+    const to = Number(el.dataset.count);
+    if (to) tick(el, to, 1100);
+  }
+});
+loadWorkspace();
+
+</script>
 </body>
 </html>
