@@ -80,7 +80,7 @@ export default async (req) => {
       profile,
       prefs,
       seenIds: [...new Set([...(ws.seenIds || []), ...clientSeen])],
-      budget: new ModelBudget(16),
+      budget: new ModelBudget(24),
       emit: (event) => {
         record.events.push(event);
         void flush();
