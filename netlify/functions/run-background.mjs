@@ -6,8 +6,8 @@ import { runAgent } from '../../lib/agent.mjs';
 import { ModelBudget, providerName } from '../../lib/llm.mjs';
 import { newId, putJson, getJsonValue, runKey, loadWorkspace, saveWorkspace } from '../../lib/store.mjs';
 
-const MAX_PROFILE = 12000;
-const MAX_REQUEST = 600;
+const MAX_PROFILE = 20000;
+const MAX_REQUEST = 2000;
 
 export default async (req) => {
   let body;
