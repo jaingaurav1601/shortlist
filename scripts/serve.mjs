@@ -26,6 +26,7 @@ const functions = {
   publish: (await import('../netlify/functions/publish.mjs')).default,
   pack: (await import('../netlify/functions/pack.mjs')).default,
   workspace: (await import('../netlify/functions/workspace.mjs')).default,
+  cv: (await import('../netlify/functions/cv.mjs')).default,
 };
 
 const TYPES = {
