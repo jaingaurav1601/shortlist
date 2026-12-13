@@ -14,8 +14,8 @@ An agent that runs one person's weekly job hunt from start to finish: it searche
 
 Built for the Edvinci AI Hackathon 2026, problem statement PS-04.
 
-- **Live app:** _added on deploy_ (the free host sleeps when idle, so the first visit can take about 30 seconds to wake; after that it is instant)
-- **Demo video:** _added before submission_
+- **Live app:** https://shortlist-n4ik.onrender.com (the free host sleeps when idle, so the first visit can take about 30 seconds to wake; after that it is instant)
+- **Demo video:** https://drive.google.com/file/d/1Gb4tECP-qQ70UNXkkq13BSRCOPLBRTac/view?usp=sharing (91 seconds, a real run on the live app)
 - **Demo script:** [DEMO.md](DEMO.md), timed to three minutes
 
 ---
@@ -35,7 +35,7 @@ What it saves is not the typing. It is the reading, and the decision about which
 ## What it does, step by step
 
 1. **Plan.** The model turns one sentence into a plan: search phrases, which location words count, how many roles to shortlist. The plan is shown before any tool runs.
-2. **Search.** Five public job feeds, queried in parallel, no API keys: Arbeitnow, Remotive, Remote OK, Jobicy, and the Hacker News "Who is hiring?" thread. Each source reports its own success or failure in the UI.
+2. **Search.** Six public sources and 72 company boards, queried in parallel, no API keys: Arbeitnow, Remotive, Remote OK, Jobicy, the Hacker News "Who is hiring?" thread, and the public job boards of 72 companies read straight from Greenhouse, Lever and Ashby. Each source reports its own success or failure in the UI, with its count and its latency.
 3. **Filter.** Duplicates across boards are collapsed, roles seen in earlier runs are dropped, and postings outside the places asked for are removed.
 4. **Liveness check.** Every surviving posting is fetched. A 404 means the listing is dead and it is dropped before anyone writes a note for it.
 5. **Screen, eligibility first.** The model gets each posting and the CV. It decides eligibility (a hard blocker) before fit (a score), and has to quote the exact phrase that killed a posting. This is the part most job tools get backwards.
@@ -43,6 +43,10 @@ What it saves is not the typing. It is the reading, and the decision about which
 7. **Draft.** One note per role, 90–130 words, grounded in the CV, referring to something specific in the posting, with every claim carrying the CV line it came from.
 8. **Audit.** A second model pass, told to be strict, lists every claim the CV cannot support and rewrites the note without them. Then a deterministic check verifies each cited CV line actually appears in the CV. Both have to agree before a claim survives. Removed claims are shown per role, not hidden.
 9. **Stop.** The pack is a draft until the person publishes it. Publishing is the one irreversible action, and it asks first.
+
+## The interface
+
+One page, no framework, no build step. The request box takes any sentence; the profile can be pasted or a CV can be uploaded as a PDF, TXT or MD and the text is read on the server and shown to the person before it is used. While a run is going, the pipeline strip fills in node by node (plan, search, filter, live check, screen, rank, draft, audit, pack), the counters in the header tick up to the numbers the run has actually reached, and each event lands in a live log. The shortlist arrives as cards that animate in, one per role, each with its fit ring, its why-fit lines, the note, and the audit result. Motion is CSS and the browser's own animation API, and it turns itself off under `prefers-reduced-motion`.
 
 ## How AI is used
 
@@ -58,7 +62,8 @@ The model is not a wrapper around a chat box; it does four different jobs with f
 Other model-adjacent decisions:
 
 - **Validation, not trust.** Every model response is parsed as JSON with one repair round trip, then shape-checked field by field. Ids that were not in the batch are dropped. Values outside the allowed set (`verdict`, `confidence`) are clamped, not passed through.
-- **Budget.** A run gets at most 16 model calls. Hitting the cap ends the run cleanly rather than spending without limit.
+- **Budget.** A run gets at most 30 model calls. Hitting the cap ends the run cleanly rather than spending without limit.
+- **Pacing.** Gemini's free tier allows 15 requests a minute and one run makes about 23, so calls are spaced at least 4.3 seconds apart and a rate-limit answer backs off and retries instead of dropping that batch to the rule scorer. This is why a run takes about two and a half minutes; the alternative was a run that quietly degrades halfway through.
 - **Grounded prompts.** The screening prompt is told, explicitly, that a silent posting is not a blocker and that it must not assume anything the profile does not show. The drafting prompt requires a CV quote per claim.
 - **Checks its own output.** The audit step is the product feature that exists because the model's first draft is not trustworthy.
 
@@ -74,8 +79,8 @@ Other model-adjacent decisions:
 
 ```
 public/                 vanilla HTML/CSS/JS, no build step
-  index.html            request, profile, plan, progress, pack
-  app.js                polling, rendering, confirmation dialog
+  index.html            the whole front end in one file: markup, styles, and the
+                        polling, pipeline animation and publish dialog in one module
 netlify/functions/      plain Request -> Response handlers, host-agnostic
   run-background.mjs    starts a run, returns 202, keeps working for up to 15 min
   status.mjs            polling endpoint for the run's events and pack
@@ -85,7 +90,9 @@ netlify/functions/      plain Request -> Response handlers, host-agnostic
 lib/
   agent.mjs             the loop: plan → search → filter → live → screen → draft → audit → pack
   screen.mjs            the screening prompt and its validation, shared with the eval
-  sources.mjs           the four job-feed adapters and the liveness check
+  sources.mjs           the six feed adapters and the liveness check
+  ats.mjs               72 company boards read from Greenhouse, Lever and Ashby
+  cv.mjs                turns an uploaded CV (PDF included) into the profile text
   heuristic.mjs         the deterministic fallback scorer
   filter.mjs            dedupe and location filtering
   llm.mjs               provider wrapper (Gemini, Groq, OpenRouter, mock) with retries and budget
@@ -151,11 +158,11 @@ The one model miss is the deliberately ambiguous posting, where it said "apply" 
 | Host | Render free web service, Docker, Oregon. Sleeps after 15 minutes idle; first visit takes about a minute to wake. |
 | State | In-process memory on the server, plus the browser carrying the seen-roles list, so a restart does not repeat roles. |
 | Model | Google Gemini (3.1 Flash Lite) on the free tier, key held in the host's environment. With no key the app runs the deterministic fallback and says so in the UI. |
-| Jobs | Arbeitnow, Remotive, Remote OK, Jobicy and Hacker News, all public, none require a key. |
+| Jobs | Arbeitnow, Remotive, Remote OK, Jobicy, Hacker News, and 72 company boards via Greenhouse, Lever and Ashby. All public, none require a key. |
 
 ## Limits, honestly
 
-- The free job feeds skew remote and Western. A search for Bengaluru-only roles often returns one or two postings, and sometimes none; a search that includes worldwide-remote roles does better. LinkedIn and Naukri have no free API, so this is the ceiling of what the app can see. It reports how many postings it actually found, so the gap is never hidden.
+- The generic feeds skew remote and Western, which is why the company boards matter: they carry the India-based roles (Bengaluru, Hyderabad, Pune) that the feeds do not. Even so, a default run screens 60 postings and shortlists whatever clears eligibility, which in testing has been anywhere from four to ten. It never pads the list to hit a number, and it reports how many postings it actually pulled and screened, so the gap is never hidden. LinkedIn, Naukri and Wellfound have no free API, so this is the ceiling of what the app can see.
 - A deterministic location guard overrides the model: if a posting names a place outside the person's list and does not say worldwide, it is dropped even when the model said apply. In testing the model was too generous about "Remote (Poland)" and the guard caught it.
 - The audit catches claims that contradict or are absent from the CV. It cannot catch a true claim that is simply a bad fit for the role.
 - Eligibility is judged from the posting text. If a posting hides a requirement in an application form, the agent cannot see it; that is what the "ask" verdict is for.
