@@ -34,6 +34,7 @@ const TYPES = {
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.mp4': 'video/mp4',
 };
 
 async function toRequest(req, url) {
@@ -65,6 +66,21 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(response.status, headers);
     res.end(Buffer.from(await response.arrayBuffer()));
     return;
+  }
+
+  // The demo video lives at the repo root, uploaded by hand, and is served at a
+  // clean path so a judge gets a link that plays instead of a download.
+  if (url.pathname === '/demo.mp4') {
+    try {
+      const video = await readFile(join(root, '1-shortlist-demo.mp4'));
+      res.writeHead(200, { 'content-type': 'video/mp4', 'content-length': video.length, 'accept-ranges': 'none' });
+      res.end(video);
+      return;
+    } catch {
+      res.writeHead(404, { 'content-type': 'text/plain' });
+      res.end('no demo video');
+      return;
+    }
   }
 
   const path = url.pathname === '/' ? '/index.html' : url.pathname;
